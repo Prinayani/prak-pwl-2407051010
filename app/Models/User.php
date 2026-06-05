@@ -7,26 +7,46 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, Notifiable, HasRoles;
+    use HasApiTokens, Notifiable, HasRoles, HasFactory;
+
+    // Menentukan nama tabel tunggal sesuai dengan file migration kamu
+    protected $table = 'user';
+
+    // Menandakan bahwa primary key menggunakan UUID (bukan angka/integer)
+    protected $keyType = 'string';
+    public $incrementing = false;
 
     /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
+     * Membuat UUID otomatis saat ada user baru yang mendaftar
+     */
+    protected static function boot()
+    {
+        parent::boot();
+        static::creating(function ($model) {
+            if (empty($model->{$model->getKeyName()})) {
+                $model->{$model->getKeyName()} = (string) Str::uuid();
+            }
+        });
+    }
+
+    /**
+     * Mendaftarkan semua kolom agar bisa diisi (Mass Assignable)
      */
     protected $fillable = [
+        'id',
         'name',
+        'npm',
+        'kelas_id',
         'email',
         'password',
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
+     * Kolom yang disembunyikan demi keamanan
      */
     protected $hidden = [
         'password',
@@ -34,12 +54,18 @@ class User extends Authenticatable
     ];
 
     /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
+     * Casting tipe data Laravel
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    /**
+     * Hubungan Relasi ke tabel Kelas (Modul 5)
+     */
+    public function kelas()
+    {
+        return $this->belongsTo(Kelas::class, 'kelas_id');
+    }
 }

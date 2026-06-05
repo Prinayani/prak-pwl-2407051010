@@ -9,17 +9,24 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-public function up(): void
+    public function up(): void
     {
         Schema::create('user', function (Blueprint $table) {
+            // Kolom dari Modul 5 (CRUD Mahasiswa)
             $table->uuid('id')->primary();
             $table->string('name');
             $table->string('npm');
             $table->foreignId('kelas_id')->constrained('kelas');
+
+            // Kolom Tambahan dari Modul 7 (Autentikasi Breeze & Spatie Integration)
+            $table->string('email')->unique()->nullable();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password')->nullable();
+
+            $table->rememberToken();
             $table->timestamps();
         });
     }
-
 
     /**
      * Reverse the migrations.
